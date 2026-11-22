@@ -21,6 +21,8 @@ int main(int argc, char *argv[]) {
         escolhaModulo = 2;
     else if (strcmp(argv[1], "-r") == 0)
         escolhaModulo = 3;
+    else if (strcmp(argv[1], "-csr") == 0)
+        escolhaModulo = 5;
 
     extrairDados(&dados, argv[2]);
 
@@ -45,7 +47,7 @@ int main(int argc, char *argv[]) {
             }
 
             tempoExecucao = construirMatrizSimilaridade(&dados, atoi(argv[3]));
-        cout << "Tempo construção da matriz similaridade de ordem " << dados.matrizSimilaridade.size() << ": " << tempoExecucao << " segundos." << endl;
+            cout << "Tempo construção da matriz similaridade de ordem " << dados.matrizSimilaridade.size() << ": " << tempoExecucao << " segundos." << endl;
 
             testeSimilaridade(&dados, argv[4]);
             break;
@@ -65,6 +67,20 @@ int main(int argc, char *argv[]) {
 
             testeRecomendacao(&dados, atoi(argv[3]), clientes, 3);
             break;
+
+        case 5:
+            if (argc != 4) {
+                printf("Uso: %s -csr <dados_venda_cluster_7.csv> codCliente\n", argv[0]);
+                exit(EXIT_FAILURE);
+            }
+
+            construirSimilaridadeCSR(&dados);
+
+            break;
+
+        default:
+            printf("Uso: %s -l|-s|-r|-csr\n", argv[0]);
+            exit(EXIT_FAILURE);
     }
 
     return 0;

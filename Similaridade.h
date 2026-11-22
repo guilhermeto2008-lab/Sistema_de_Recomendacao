@@ -6,7 +6,8 @@ using namespace std;
 #include "dados.h"
 
 double construirMatrizSimilaridade(Dados *dados, int otimizado=1);
-
 void testeSimilaridade(Dados *dados, char *codCliente);
+
+double construirSimilaridadeCSR(Dados *dados);
 
 #endif

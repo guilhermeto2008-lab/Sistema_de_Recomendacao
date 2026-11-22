@@ -119,5 +119,65 @@ void testeSimilaridade(Dados *dados, char* codCliente) {
         }
     }
 
-        cout << "O comprador mais similar a " << codCliente << " é " << dados->clientes[maisSimilar] << endl;
+    cout << "O comprador mais similar a " << codCliente << " é " << dados->clientes[maisSimilar] << endl;
+}
+
+double construirSimilaridadeCSR(Dados *dados) {
+    clock_t inicio = clock();
+    
+    int i, j;
+    int cont = 0;
+    int qntClientes = dados->clientes.size();
+
+    CSR matrizCompras;
+    matrizCompras.rowPtr.push_back(0);
+
+    for (i = 0; i < qntClientes; ++i) {
+        for (int indiceProduto : dados->produtosComprados[i]) {
+            matrizCompras.values.push_back(1);
+            matrizCompras.colIndex.push_back(indiceProduto);
+            ++cont;
+        }
+        matrizCompras.rowPtr.push_back(cont);
+    }
+
+    CSR matrizIntersecao;
+    matrizIntersecao.rowPtr.push_back(0);
+
+    cont = 0;
+    int soma;
+    int linhaAtual, colunaAtual;
+
+    // Percorre todos os clientes (rowPtr)
+    for (i = 0; i < qntClientes - 1; ++i) {
+        for (j = 0; j < qntClientes - 1; ++j) {
+            
+            // Verifica as linhas e colunas não nulas para determinar a soma
+            soma = 0;
+            for (linhaAtual = matrizCompras.rowPtr[i]; linhaAtual < matrizCompras.rowPtr[i + 1]; ++linhaAtual) {
+                for (colunaAtual = matrizCompras.rowPtr[j]; colunaAtual < matrizCompras.rowPtr[j + 1]; ++colunaAtual) {
+                    if (matrizCompras.colIndex[linhaAtual] == matrizCompras.colIndex[colunaAtual]) {
+                        soma += matrizCompras.values[linhaAtual] * matrizCompras.values[colunaAtual];
+                        ++cont;
+                    }
+                }
+            }
+
+            if (soma != 0) {
+                matrizIntersecao.values.push_back(soma);
+                matrizIntersecao.colIndex.push_back(j - 1);
+            }
+        }
+        matrizIntersecao.rowPtr.push_back(cont);
+    }
+
+    dados->similaridadeCSR.rowPtr.push_back(0);
+
+    cont = 0;
+    float similaridade;
+    
+    // TODO: Constrói a matriz similaridade (aqui fudeu)
+
+    clock_t fim = clock();
+    return double(fim - inicio) / CLOCKS_PER_SEC;
 }
