@@ -54,8 +54,8 @@ int main(int argc, char *argv[]) {
 
         // Teste Recomendação
         case 3:
-            if (argc < 7) {
-                printf("Uso: %s -r <dados_venda_cluster_7.csv> k cod1 cod2 ... codn\n", argv[0]);
+            if (argc != 7) {
+                printf("Uso: %s -r <dados_venda_cluster_7.csv> k cod1 cod2 cod3\n", argv[0]);
                 exit(EXIT_FAILURE);
             }
             construirMatrizSimilaridade(&dados);
@@ -74,8 +74,10 @@ int main(int argc, char *argv[]) {
                 exit(EXIT_FAILURE);
             }
 
-            construirSimilaridadeCSR(&dados);
+            tempoExecucao = construirSimilaridadeCSR(&dados);
+            cout << "Tempo construção da matriz esparsa similaridade" << ": " << tempoExecucao << " segundos." << endl;
 
+            testeSimilaridadeCSR(&dados, argv[3]);
             break;
 
         default:

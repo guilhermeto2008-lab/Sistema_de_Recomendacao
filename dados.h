@@ -9,7 +9,7 @@
 using namespace std;
 
 struct CSR {
-    vector<int> values;
+    vector<float> values;
     vector<int> colIndex;
     vector<int> rowPtr;
 };

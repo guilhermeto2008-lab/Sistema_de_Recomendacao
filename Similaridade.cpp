@@ -149,8 +149,8 @@ double construirSimilaridadeCSR(Dados *dados) {
     int linhaAtual, colunaAtual;
 
     // Percorre todos os clientes (rowPtr)
-    for (i = 0; i < qntClientes - 1; ++i) {
-        for (j = 0; j < qntClientes - 1; ++j) {
+    for (i = 0; i < qntClientes; ++i) {
+        for (j = 0; j < qntClientes; ++j) {
             
             // Verifica as linhas e colunas não nulas para determinar a soma
             soma = 0;
@@ -158,26 +158,74 @@ double construirSimilaridadeCSR(Dados *dados) {
                 for (colunaAtual = matrizCompras.rowPtr[j]; colunaAtual < matrizCompras.rowPtr[j + 1]; ++colunaAtual) {
                     if (matrizCompras.colIndex[linhaAtual] == matrizCompras.colIndex[colunaAtual]) {
                         soma += matrizCompras.values[linhaAtual] * matrizCompras.values[colunaAtual];
-                        ++cont;
                     }
                 }
             }
 
             if (soma != 0) {
                 matrizIntersecao.values.push_back(soma);
-                matrizIntersecao.colIndex.push_back(j - 1);
+                matrizIntersecao.colIndex.push_back(j);
+                ++cont;
             }
         }
         matrizIntersecao.rowPtr.push_back(cont);
     }
 
     dados->similaridadeCSR.rowPtr.push_back(0);
-
     cont = 0;
+
+    int colunasZeradas;
     float similaridade;
     
-    // TODO: Constrói a matriz similaridade (aqui fudeu)
+    for (i = 0; i < qntClientes; ++i) {
+        for (j = matrizIntersecao.rowPtr[i]; j < matrizIntersecao.rowPtr[i + 1] - 1; ++j) {
+            similaridade = 1 - ((float)matrizIntersecao.values[j] / (matrizCompras.rowPtr[i + 1] - matrizCompras.rowPtr[i]));
+
+            // Se a similaridade não for zero, adiciona ao CSR
+            if (similaridade != 0) {
+                dados->similaridadeCSR.values.push_back(similaridade);
+                dados->similaridadeCSR.colIndex.push_back(matrizIntersecao.colIndex[j]);
+                ++cont;
+            }
+
+            // Percorre os valores da matriz interseção que são 0
+            for (colunasZeradas = matrizIntersecao.colIndex[j] + 1; colunasZeradas < matrizIntersecao.colIndex[j + 1]; ++colunasZeradas) {
+                dados->similaridadeCSR.values.push_back(1);
+                dados->similaridadeCSR.colIndex.push_back(colunasZeradas);
+                ++cont;
+            }
+        }
+        dados->similaridadeCSR.rowPtr.push_back(cont);
+    }
 
     clock_t fim = clock();
     return double(fim - inicio) / CLOCKS_PER_SEC;
+}
+
+void testeSimilaridadeCSR(Dados *dados, char *codCliente) {
+    int indiceCliente = dados->mapaClientes[codCliente], j;
+    int maisSimilar;
+    float valorMaisSimilar = 1;
+    if (indiceCliente != 0) {
+        maisSimilar = 0;
+    } else {
+        maisSimilar = 1;
+    }
+
+    for (j = dados->similaridadeCSR.rowPtr[indiceCliente]; j < dados->similaridadeCSR.rowPtr[indiceCliente + 1]; ++j) {
+        if (j != dados->similaridadeCSR.rowPtr[indiceCliente + 1] - 1 && dados->similaridadeCSR.colIndex[j] + 1 != indiceCliente) {
+            if (dados->similaridadeCSR.colIndex[j + 1] != dados->similaridadeCSR.colIndex[j] + 1) {
+                maisSimilar = dados->similaridadeCSR.colIndex[j] + 1;
+                valorMaisSimilar = 0;
+                break;
+            }
+        }
+
+        if (dados->similaridadeCSR.values[j] < valorMaisSimilar) {
+            maisSimilar = dados->similaridadeCSR.colIndex[j];
+            valorMaisSimilar = dados->similaridadeCSR.values[j];
+        }
+    }
+
+    cout << "O comprador mais similar a " << codCliente << " é " << dados->clientes[maisSimilar] << endl;
 }
