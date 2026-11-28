@@ -30,16 +30,22 @@ std::vector<int> recomendarProdutos(Dados *dados, int c, int k){
         comprou[p] = true;
     }
 
-    for (int v = 0; v < dados->clientes.size(); v++) {
-        double s = dados->matrizSimilaridade[c][v];
-        if (v == c || s == 1){
+    const CSR &S = dados->similaridadeCSR;
+
+    for (int i = S.rowPtr[c]; i < S.rowPtr[c + 1]; i++) {
+        int v = S.colIndex[i];
+        double s = S.values[i];
+
+        if (v == c || s >= 1) {
             continue;
         }
 
+        vector<bool> jaAplicou(qntProdutos, false);
+
         for (int p : dados->produtosComprados[v]) {
-            if (!comprou[p]) {
-                // Entender isso daqui
+            if (!comprou[p] && !jaAplicou[p]) {
                 rankingProdutos[p].score *= s;
+                jaAplicou[p] = true;
             }
         }
     }
