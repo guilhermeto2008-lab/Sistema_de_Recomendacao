@@ -124,7 +124,7 @@ void testeSimilaridade(Dados *dados, char* codCliente) {
 
 double construirSimilaridadeCSR(Dados *dados) {
     clock_t inicio = clock();
-    
+
     int i, j;
     int cont = 0;
     int qntClientes = dados->clientes.size();
@@ -178,26 +178,26 @@ double construirSimilaridadeCSR(Dados *dados) {
     float similaridade;
     
     for (i = 0; i < qntClientes; ++i) {
-        for (j = matrizIntersecao.rowPtr[i]; j < matrizIntersecao.rowPtr[i + 1] - 1; ++j) {
+        for (j = matrizIntersecao.rowPtr[i]; j < matrizIntersecao.rowPtr[i + 1]; ++j) {
             similaridade = 1 - ((float)matrizIntersecao.values[j] / (matrizCompras.rowPtr[i + 1] - matrizCompras.rowPtr[i]));
 
-            // Se a similaridade não for zero, adiciona ao CSR
-            if (similaridade != 0) {
+
                 dados->similaridadeCSR.values.push_back(similaridade);
                 dados->similaridadeCSR.colIndex.push_back(matrizIntersecao.colIndex[j]);
                 ++cont;
-            }
+        
 
             // Percorre os valores da matriz interseção que são 0
-            for (colunasZeradas = matrizIntersecao.colIndex[j] + 1; colunasZeradas < matrizIntersecao.colIndex[j + 1]; ++colunasZeradas) {
-                dados->similaridadeCSR.values.push_back(1);
-                dados->similaridadeCSR.colIndex.push_back(colunasZeradas);
-                ++cont;
+            if (j + 1 < matrizIntersecao.rowPtr[i + 1]) {
+                for (colunasZeradas = matrizIntersecao.colIndex[j] + 1; colunasZeradas < matrizIntersecao.colIndex[j + 1]; ++colunasZeradas) {
+                    dados->similaridadeCSR.values.push_back(1);
+                    dados->similaridadeCSR.colIndex.push_back(colunasZeradas);
+                    ++cont;
+                }
             }
         }
         dados->similaridadeCSR.rowPtr.push_back(cont);
-    }
-
+    }    
     clock_t fim = clock();
     return double(fim - inicio) / CLOCKS_PER_SEC;
 }
@@ -213,6 +213,10 @@ void testeSimilaridadeCSR(Dados *dados, char *codCliente) {
     }
 
     for (j = dados->similaridadeCSR.rowPtr[indiceCliente]; j < dados->similaridadeCSR.rowPtr[indiceCliente + 1]; ++j) {
+        if (dados->similaridadeCSR.colIndex[j] == indiceCliente){
+            continue;
+        }
+
         if (j != dados->similaridadeCSR.rowPtr[indiceCliente + 1] - 1 && dados->similaridadeCSR.colIndex[j] + 1 != indiceCliente) {
             if (dados->similaridadeCSR.colIndex[j + 1] != dados->similaridadeCSR.colIndex[j] + 1) {
                 maisSimilar = dados->similaridadeCSR.colIndex[j] + 1;
