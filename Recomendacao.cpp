@@ -14,6 +14,17 @@ bool comparaProdutos(const ranking &a, const ranking &b){
     }
 }
 
+void aplicarVizinho(Dados *dados, int v, double s,const vector<bool> &comprou,vector<ranking> &rankingProdutos) {
+    vector<bool> jaAplicou(dados->produtos.size(), false);
+
+    for (int p : dados->produtosComprados[v]) {
+        if (!comprou[p] && !jaAplicou[p]) {
+            rankingProdutos[p].score *= s;
+            jaAplicou[p] = true;
+        }
+    }
+}
+
 std::vector<int> recomendarProdutos(Dados *dados, int c, int k){
     int qntProdutos = dados->produtos.size();
     
@@ -32,21 +43,18 @@ std::vector<int> recomendarProdutos(Dados *dados, int c, int k){
 
     const CSR &S = dados->similaridadeCSR;
 
-    for (int i = S.rowPtr[c]; i < S.rowPtr[c + 1]; i++) {
-        int v = S.colIndex[i];
-        double s = S.values[i];
-
-        if (v == c || s >= 1) {
-            continue;
+    if (!S.rowPtr.empty()) {
+       
+        for (int i = S.rowPtr[c]; i < S.rowPtr[c + 1]; i++) {int v = S.colIndex[i];double s = S.values[i];
+            if (v == c || s >= 1) continue;
+            aplicarVizinho(dados, v, s, comprou, rankingProdutos);
         }
-
-        vector<bool> jaAplicou(qntProdutos, false);
-
-        for (int p : dados->produtosComprados[v]) {
-            if (!comprou[p] && !jaAplicou[p]) {
-                rankingProdutos[p].score *= s;
-                jaAplicou[p] = true;
-            }
+    } else {
+       
+        for (int v = 0; v < (int) dados->clientes.size(); v++) {
+            double s = dados->matrizSimilaridade[c][v];
+            if (v == c || s >= 1) continue;
+            aplicarVizinho(dados, v, s, comprou, rankingProdutos);
         }
     }
 
