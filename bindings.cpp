@@ -7,7 +7,7 @@
 
 namespace py = pybind11;
 
-static Dados dados;          
+static Dados dados;
 static bool pronto = false;
 
 double construir_similaridade(const std::vector<std::vector<int>> &compras,
@@ -80,17 +80,4 @@ std::vector<int> recomendar_produtos(int cliente_id, int k) {
     if (cliente_id < 0 || cliente_id >= (int) dados.clientes.size())
         throw py::index_error("cliente_id invalido");
     return recomendarProdutos(&dados, cliente_id, k);
-}
-
-PYBIND11_MODULE(recomendacao, m) {
-    m.doc() = "Sistema de recomendacao (similaridade CSR + recomendacao)";
-    m.def("construir_similaridade", &construir_similaridade,
-          "Constroi a similaridade: 0 = densa padrao, 1 = densa adaptada, 2 = CSR",
-          py::arg("compras"), py::arg("qtd_produtos"), py::arg("algoritmo") = 2);
-    m.def("mais_similar", &mais_similar,
-          "Retorna o indice do cliente mais similar (-1 se nenhum)",
-          py::arg("cliente_id"));
-    m.def("recomendar_produtos", &recomendar_produtos,
-          "Retorna os k produtos mais bem ranqueados para o cliente",
-          py::arg("cliente_id"), py::arg("k"));
 }

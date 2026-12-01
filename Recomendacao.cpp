@@ -25,7 +25,7 @@ void aplicarVizinho(Dados *dados, int v, double s,const vector<bool> &comprou,ve
     }
 }
 
-std::vector<int> recomendarProdutos(Dados *dados, int c, int k){
+vector<int> recomendarProdutos(Dados *dados, int c, int k) {
     int qntProdutos = dados->produtos.size();
     
     vector <ranking> rankingProdutos(qntProdutos);
@@ -58,7 +58,7 @@ std::vector<int> recomendarProdutos(Dados *dados, int c, int k){
         }
     }
 
-    vector <ranking> candidatos;
+    vector<ranking> candidatos;
 
     for (int p = 0; p < qntProdutos; p++) {
         if (!comprou[p] && rankingProdutos[p].score < 1.0) {
